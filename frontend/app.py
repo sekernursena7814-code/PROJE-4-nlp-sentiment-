@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from backend.model.sentiment import SentimentService
 from frontend.client import SentimentAPIClient, SentimentAPIError, SentimentPrediction
 
 load_dotenv(ROOT / ".env")
@@ -25,6 +26,19 @@ def config_value(name: str) -> str:
         return str(st.secrets.get(name, "")).strip()
     except StreamlitSecretNotFoundError:
         return ""
+
+
+@st.cache_resource(max_entries=1)
+def get_local_service() -> SentimentService:
+    return SentimentService()
+
+
+def analyze_review(text: str, backend_url: str, api_key: str) -> SentimentPrediction:
+    if backend_url and api_key:
+        return SentimentAPIClient(backend_url, api_key).predict(text)
+
+    result = get_local_service().predict(text)
+    return SentimentPrediction(label=result.label, score=result.score)
 
 
 def render_app() -> None:
@@ -337,10 +351,16 @@ def render_app() -> None:
 
     backend_url = config_value("BACKEND_URL")
     api_key = config_value("API_KEY")
+    if bool(backend_url) != bool(api_key):
+        st.warning(
+            "BACKEND_URL ve API_KEY birlikte ayarlanmadı; bu oturumda yerel model kullanılacak.",
+            title="Backend ayarı eksik",
+        )
 
     with st.container(border=True):
         st.subheader("Hemen analiz et", icon=":material/chat:")
         st.caption("Yorumu yaz, robot arkadaşın duygu tonunu bulsun.")
+        st.caption("Yerel DistilBERT kullanılır; API anahtarı gerekmez. İlk analizde model indirilebilir.")
         with st.form("sentiment_form", border=False):
             review = st.text_area(
                 "Analiz edilecek müşteri yorumu",
@@ -363,9 +383,14 @@ def render_app() -> None:
         else:
             try:
                 with st.spinner("Yorum analiz ediliyor..."):
-                    result = SentimentAPIClient(backend_url, api_key).predict(review)
+                    result = analyze_review(review, backend_url, api_key)
             except SentimentAPIError as exc:
                 st.error(str(exc), title="Analiz tamamlanamadı")
+            except (OSError, RuntimeError, ValueError) as exc:
+                st.error(
+                    f"DistilBERT modeli yüklenemedi veya analiz edilemedi: {exc}",
+                    title="Model hatası",
+                )
             else:
                 st.session_state["sentiment_result"] = result
                 st.session_state["sentiment_review"] = review.strip()
@@ -386,14 +411,6 @@ def render_app() -> None:
                 color=sentiment_color,
             )
             st.progress(result.score, text=f"Model güven skoru: %{result.score * 100:.1f}")
-
-    if not backend_url or not api_key:
-        st.info(
-            "Başlamak için kök dizindeki `.env` dosyasında `BACKEND_URL` ve `API_KEY` "
-            "değerlerini ayarlayın. Streamlit Community Cloud kullanırken bunları "
-            "uygulamanın Secrets bölümüne ekleyin."
-        )
-
 
 if __name__ == "__main__":
     render_app()
