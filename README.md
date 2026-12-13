@@ -1,3 +1,12 @@
+---
+title: AI destekli müşteri yorum API'si
+emoji: 🤖
+colorFrom: purple
+colorTo: pink
+sdk: docker
+app_port: 7860
+---
+
 # AI destekli müşteri yorum analizi
 
 Türkçe ve çok dilli müşteri yorumlarını fine-tuned, DistilBERT tabanlı bir modelle analiz eden FastAPI + Streamlit prototipi.
@@ -69,9 +78,26 @@ Arayüz `http://localhost:8501` adresinde, API dokümantasyonu `http://127.0.0.1
    API_KEY = "<backend-ile-ayni-guclu-anahtar>"
    ```
 
-4. FastAPI servisini ayrıca HTTPS destekleyen bir sunucuda çalıştırın ve aynı `API_KEY` değerini orada tanımlayın.
+4. Aşağıdaki adımlarla FastAPI backend'ini Hugging Face Spaces'te yayımlayın ve Secrets'ta aynı `API_KEY` değerini tanımlayın.
 
 Streamlit Community Cloud yalnızca arayüzü çalıştırır; FastAPI servisini kendiliğinden yayınlamaz. Bu nedenle bulut arayüzünün çalışması için backend'in ayrıca yayınlanmış olması gerekir. Yerel denemede `.env` içindeki varsayılan `BACKEND_URL` kullanılabilir.
+
+### FastAPI backend'ini Hugging Face Spaces'te yayınlama
+
+1. Hugging Face'te **New Space** oluşturun ve SDK olarak **Docker** seçin. Bu depoda gerekli `Dockerfile` ve Space ayarları hazırdır.
+2. Space'e kod göndermek için GitHub deposunda **Settings → Secrets and variables → Actions** bölümünde:
+   - `HF_SPACE_ID` adlı bir **repository variable** oluşturup değerini `Hugging Face kullanıcı adı/Space adı` biçiminde ayarlayın (ör. `kullanici/nlp-sentiment-api`).
+   - `HF_TOKEN` adlı bir **repository secret** oluşturup Hugging Face yazma yetkili token'ınızı ekleyin. Token'ı kaynak koda veya sohbete koymayın.
+3. Hugging Face Space **Settings → Variables and secrets** bölümünde `API_KEY` adlı bir **secret** ekleyin. Güçlü anahtarı şu komutla üretebilirsiniz:
+
+   ```powershell
+   python -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+
+4. GitHub'daki `main` dalına gönderilen kod, GitHub Actions ile Space'e eşitlenir. Space hazır olduğunda backend adresiniz `https://<kullanici-adi>-<space-adi>.hf.space` biçimindedir.
+5. Streamlit Community Cloud **App settings → Secrets** bölümüne bu adresi `BACKEND_URL`, aynı güçlü anahtarı da `API_KEY` olarak girin. `BACKEND_URL` sonuna `/predict` eklemeyin.
+
+HF Space ilk açılışta modeli indirir; ücretsiz CPU Space'ler boşta kalınca uykuya geçebilir ve ilk istek gecikebilir. Model dosyalarını Git'e eklemeyin.
 
 ## API örneği
 
