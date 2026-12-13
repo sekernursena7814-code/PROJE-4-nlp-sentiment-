@@ -17,6 +17,17 @@ def test_streamlit_app_renders_without_configuration(monkeypatch):
     assert at.info
 
 
+def test_frontend_entrypoint_renders_without_configuration(monkeypatch):
+    monkeypatch.delenv("BACKEND_URL", raising=False)
+    monkeypatch.delenv("API_KEY", raising=False)
+
+    at = AppTest.from_file(str(ROOT / "frontend" / "app.py")).run()
+
+    assert not at.exception
+    assert at.title[0].value == "Müşteri yorum analizi"
+    assert at.info
+
+
 def test_submit_without_backend_configuration_shows_error(monkeypatch):
     monkeypatch.delenv("BACKEND_URL", raising=False)
     monkeypatch.delenv("API_KEY", raising=False)

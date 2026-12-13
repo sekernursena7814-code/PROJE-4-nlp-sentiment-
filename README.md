@@ -61,7 +61,7 @@ Arayüz `http://localhost:8501` adresinde, API dokümantasyonu `http://127.0.0.1
 ## Streamlit Community Cloud
 
 1. Kodu GitHub deposuna gönderin.
-2. Streamlit Community Cloud'da giriş dosyası olarak `streamlit_app.py` seçin.
+2. Streamlit Community Cloud'da giriş dosyası olarak `streamlit_app.py` seçin (`frontend/app.py` doğrudan giriş dosyası olarak da desteklenir).
 3. Uygulama ayarlarının **Secrets** bölümüne aşağıdakileri ekleyin:
 
    ```toml

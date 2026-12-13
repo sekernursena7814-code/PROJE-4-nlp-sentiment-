@@ -1,15 +1,19 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 import streamlit as st
 from dotenv import load_dotenv
 from streamlit.errors import StreamlitSecretNotFoundError
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from frontend.client import SentimentAPIClient, SentimentAPIError, SentimentPrediction
 
-ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
 
@@ -77,3 +81,7 @@ def render_app() -> None:
             "değerlerini ayarlayın. Streamlit Community Cloud kullanırken bunları "
             "uygulamanın Secrets bölümüne ekleyin."
         )
+
+
+if __name__ == "__main__":
+    render_app()
