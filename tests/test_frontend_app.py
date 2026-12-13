@@ -12,9 +12,13 @@ def test_streamlit_app_renders_without_configuration(monkeypatch):
     at = AppTest.from_file(str(ROOT / "streamlit_app.py")).run()
 
     assert not at.exception
-    assert at.title[0].value == "Müşteri yorum analizi"
+    assert at.title[0].value == "Yorumların duygusunu keşfet"
     assert at.text_area[0].label == "Analiz edilecek müşteri yorumu"
     assert at.info
+    illustration = at.html[0].value
+    assert 'aria-label="Renkli, gülümseyen robot kızın hareketli çizimi"' in illustration
+    assert "@media (prefers-reduced-motion: reduce)" in illustration
+    assert "robot-float" in illustration
 
 
 def test_frontend_entrypoint_renders_without_configuration(monkeypatch):
@@ -24,7 +28,7 @@ def test_frontend_entrypoint_renders_without_configuration(monkeypatch):
     at = AppTest.from_file(str(ROOT / "frontend" / "app.py")).run()
 
     assert not at.exception
-    assert at.title[0].value == "Müşteri yorum analizi"
+    assert at.title[0].value == "Yorumların duygusunu keşfet"
     assert at.info
 
 
